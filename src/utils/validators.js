@@ -1,6 +1,14 @@
+export function normalizarRut(rut) {
+  if (typeof rut !== 'string') return '';
+  return rut.replace(/[.\-]/g, '').toUpperCase();
+}
+
 export function validarRut(rut) {
   if (typeof rut !== 'string') return false;
-  return /^\d{7,8}[\dK]$/.test(normalizarRut(rut));
+  const rutLimpio = normalizarRut(rut);
+  const regexRut = /^\d{7,8}[\dK]$/;
+
+  return regexRut.test(rutLimpio);
 }
 
 export function validarCorreo(email) {
