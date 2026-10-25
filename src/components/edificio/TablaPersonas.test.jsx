@@ -1,16 +1,16 @@
 import { describe, it, expect } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import TablaPersonas from './TablaPersonas';
 
 const DATOS = [
-    { nombre: 'Juan Pérez', rut: '223162485', estado: 'Dentro', hora: '08:30' },
-    { nombre: 'María Gómez', rut: '719676767', estado: 'Fuera', hora: '12:15' },
+    { nombre: 'Juan Pérez', rut: '223162485', estado: 'Dentro', hora: '08:30', visitante: false },
+    { nombre: 'María Gómez', rut: '719676767', estado: 'Fuera', hora: '12:15', visitante: true },
 ];
 
 describe('TablaPersonas', () => {
     it('muestra los encabezados', () => {
         render(<TablaPersonas personas={DATOS} />);
-        for (const titulo of ['Nombre', 'RUT', 'Estado', 'Hora']) {
+        for (const titulo of ['Nombre', 'RUT', 'Estado', 'Hora', '¿Es visitante?']) {
             expect(screen.getByRole('columnheader', { name: titulo })).toBeInTheDocument();
         }
 
@@ -32,6 +32,15 @@ describe('TablaPersonas', () => {
         expect(screen.getByText('Fuera')).toHaveClass('badge-status-fuera');
 
     });
+
+    it('indica si la persona es visitante con Si/NO', () => {
+        render(<TablaPersonas personas={DATOS} />);
+        const filaJuan = screen.getByText('Juan Pérez').closest('tr');
+        const filaMaria = screen.getByText('María Gómez').closest('tr');
+        expect(within(filaJuan).getByText('No')).toBeInTheDocument();
+        expect(within(filaMaria).getByText('Sí')).toBeInTheDocument();
+    });
+
 
     it('Muestra un mensaje cuando la lista está vacía', () => {
         render(<TablaPersonas personas={[]} />);
