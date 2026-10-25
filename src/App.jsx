@@ -19,7 +19,9 @@ export default function App() {
           <Route path="/login" element={<LoginView />} />
           <Route path="/registro" element={<RegistroView />} />
           <Route path="/recuperar" element={<RecuperacionView />} />
-          <Route path="/control" element={<ControlView />} />
+          <Route element={<ProtectedRoute roles={['Administrador', 'Guardia']} />}>
+            <Route path="/control" element={<ControlView />} />
+          </Route>
         </Routes>
       </div>
       <Footer />

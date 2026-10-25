@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
-import TablaPersonas from './TablaPersonas';
+import TablaPersonas from '../TablaPersonas';
 
 const DATOS = [
     { nombre: 'Juan Pérez', rut: '223162485', estado: 'Dentro', hora: '08:30', visitante: false },

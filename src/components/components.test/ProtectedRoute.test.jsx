@@ -1,8 +1,8 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
-import ProtectedRoute from './ProtectedRoute';
-import { login, logout } from '../data/mockData';
+import ProtectedRoute from '../ProtectedRoute';
+import { login, logout } from '../../data/mockData';
 
 function renderizar(ruta) {
   return render(

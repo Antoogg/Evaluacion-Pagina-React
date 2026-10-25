@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import FormInput from './FormInput';
+import FormInput from '../FormInput';
 
 function renderizar(props = {}) {
   const onChange = vi.fn();
@@ -41,7 +41,7 @@ describe('FormInput', () => {
   });
 
   it('sin error no marca el campo ni muestra mensaje', () => {
-    const { container } = render(<FormInput label="Correo" name="email" value="" onChange={() => {}} />);
+    const { container } = render(<FormInput label="Correo" name="email" value="" onChange={() => { }} />);
     expect(screen.getByLabelText('Correo')).not.toHaveClass('is-invalid');
     expect(container.querySelector('.invalid-feedback')).toBeNull();
   });

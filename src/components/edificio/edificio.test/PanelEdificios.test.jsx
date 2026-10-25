@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import PanelEdificios from './PanelEdificios';
+import PanelEdificios from '../PanelEdificios';
 
 const EDIFICIOS = [
     { id: 'ED001', nombre: 'Torre Central' },
