@@ -2,40 +2,58 @@ import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import FormInput from '../components/FormInput';
 import { validarRut, validarCorreo, validarClave } from '../utils/validators';
-import { crearUsuario } from '../data/mockData';
+import { registrar } from '../services/authService';
 
 export default function RegistroView() {
   const navigate = useNavigate();
   const [formData, setFormData] = useState({ rut: '', nombre: '', email: '', pass: '' });
   const [errores, setErrores] = useState({});
   const [mensaje, setMensaje] = useState({ texto: '', tipo: '' });
+  const [enviando, setEnviando] = useState(false);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
     setErrores({ ...errores, [e.target.name]: '' });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    if (enviando) return;
+
     setMensaje({ texto: '', tipo: '' });
     const nuevosErrores = {};
 
-    if (!validarRut(formData.rut)) nuevosErrores.rut = "RUT inválido";
-    if (!formData.nombre.trim()) nuevosErrores.nombre = "El nombre es obligatorio";
-    if (!validarCorreo(formData.email)) nuevosErrores.email = "Correo inválido (use @duoc.cl, @profesor.duoc.cl o @gmail.com)";
-    if (!validarClave(formData.pass)) nuevosErrores.pass = "La clave debe tener entre 4 y 10 caracteres";
+    if (!validarRut(formData.rut)) nuevosErrores.rut = 'RUT inválido';
+    if (!formData.nombre.trim()) nuevosErrores.nombre = 'El nombre es obligatorio';
+    if (!validarCorreo(formData.email)) {
+      nuevosErrores.email = 'Correo inválido (use @duoc.cl, @profesor.duoc.cl o @gmail.com)';
+    }
+    if (!validarClave(formData.pass)) {
+      nuevosErrores.pass = 'La clave debe tener entre 4 y 10 caracteres';
+    }
 
     if (Object.keys(nuevosErrores).length > 0) {
       setErrores(nuevosErrores);
       return;
     }
 
-    crearUsuario({ ...formData, rol: 'Empleado' });
-    setMensaje({ texto: "Cuenta creada con éxito. Redirigiendo...", tipo: "exito" });
-    
-    setTimeout(() => {
-      navigate('/login');
-    }, 1500);
+    setEnviando(true);
+    try {
+      await registrar({
+        ...formData,
+        rut: formData.rut.trim(),
+        nombre: formData.nombre.trim(),
+        email: formData.email.trim(),
+      });
+      setMensaje({
+        texto: 'Registro exitoso. Redirigiendo al inicio de sesión...',
+        tipo: 'exito',
+      });
+      setTimeout(() => navigate('/login'), 1500);
+    } catch (error) {
+      setMensaje({ texto: error.message, tipo: 'error' });
+      setEnviando(false);
+    }
   };
 
   return (
@@ -43,7 +61,10 @@ export default function RegistroView() {
       <h1 className="text-center mb-4">Crear Cuenta</h1>
 
       {mensaje.texto && (
-        <div className={`alert ${mensaje.tipo === 'exito' ? 'alert-success' : 'alert-danger'}`} role="alert">
+        <div
+          className={`alert ${mensaje.tipo === 'exito' ? 'alert-success' : 'alert-danger'}`}
+          role="alert"
+        >
           {mensaje.texto}
         </div>
       )}
@@ -84,8 +105,8 @@ export default function RegistroView() {
           placeholder="Mínimo 4 caracteres"
         />
 
-        <button type="submit" className="btn btn-primary w-100 mt-3">
-          Registrarse
+        <button type="submit" className="btn btn-primary w-100 mt-3" disabled={enviando}>
+          {enviando ? 'Registrando...' : 'Registrarse'}
         </button>
       </form>
       <div className="mt-3 text-center">

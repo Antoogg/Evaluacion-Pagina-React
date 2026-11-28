@@ -1,29 +1,41 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import FormularioMovimiento from '../components/edificio/FormularioMovimiento';
 import PanelEdificios from '../components/edificio/PanelEdificios';
-import { EDIFICIOS, obtenerDatos, registrarMovimiento as registrarEnBD } from '../data/edificiosData';
+import { listarEdificios, obtenerDatos, registrarMovimiento } from '../services/edificioService';
 import '../styles/control.css';
 
 function ControlView() {
-  const [datos, setDatos] = useState(obtenerDatos);
-  const [idAbierto, setIdAbierto] = useState(EDIFICIOS[0].id);
+  const [edificios, setEdificios] = useState([]);
+  const [datos, setDatos] = useState({});
+  const [idAbierto, setIdAbierto] = useState(null);
   const [mensaje, setMensaje] = useState(null);
+  const [cargando, setCargando] = useState(true);
 
-  const handleRegistrar = ({ nombre, rut, idEdificio, tipo }) => {
-    const esEntrada = tipo.startsWith('Entrada');
-    const visitante = tipo.endsWith('Visitante');
-    const estado = esEntrada ? 'Dentro' : 'Fuera';
-    const hora = new Date().toLocaleTimeString('es-CL', {
-      hour: '2-digit',
-      minute: '2-digit',
-      hourCycle: 'h23',
-    });
+  useEffect(() => {
+    Promise.all([listarEdificios(), obtenerDatos()])
+      .then(([eds, d]) => {
+        setEdificios(eds);
+        setDatos(d);
+        setIdAbierto(eds[0]?.id ?? null);
+      })
+      .catch((e) =>
+        setMensaje({
+          texto: e.message,
+          tipo: 'danger',
+        })
+      )
+      .finally(() => setCargando(false));
+  }, []);
 
+  const handleRegistrar = async ({ nombre, rut, idEdificio, tipo }) => {
     try {
-      registrarEnBD(idEdificio, { nombre, rut, estado, hora, visitante });
-      setDatos(obtenerDatos());
+      await registrarMovimiento({ nombre, rut, idEdificio, tipo });
+      setDatos(await obtenerDatos());
       setIdAbierto(idEdificio);
-      setMensaje({ texto: `${nombre}: ${esEntrada ? 'entrada' : 'salida'} registrada.`, tipo: 'success' });
+      setMensaje({
+        texto: `${nombre}: ${tipo.startsWith('Entrada') ? 'entrada' : 'salida'} registrada.`,
+        tipo: 'success',
+      });
     } catch (error) {
       setMensaje({ texto: error.message, tipo: 'danger' });
     }
@@ -53,10 +65,9 @@ function ControlView() {
 
       <div className="row g-4">
         <div className="col-lg-4">
-          <FormularioMovimiento edificios={EDIFICIOS} onRegistrar={handleRegistrar} />
+          <FormularioMovimiento edificios={edificios} onRegistrar={handleRegistrar} />
         </div>
 
-        {/* Listado y tablas por edificio */}
         <div className="col-lg-8">
           {mensaje && (
             <div className={`alert alert-${mensaje.tipo}`} role="alert">
@@ -65,12 +76,16 @@ function ControlView() {
           )}
           <div className="card card-control p-4 shadow-sm">
             <h3 className="h5 fw-bold mb-3 text-dark border-bottom pb-2">Ocupación por edificios</h3>
-            <PanelEdificios
-              edificios={EDIFICIOS}
-              datos={datos}
-              idAbierto={idAbierto}
-              onToggle={(id) => setIdAbierto((actual) => (actual === id ? null : id))}
-            />
+            {cargando ? (
+              <p className="text-muted mb-0">Cargando…</p>
+            ) : (
+              <PanelEdificios
+                edificios={edificios}
+                datos={datos}
+                idAbierto={idAbierto}
+                onToggle={(id) => setIdAbierto((actual) => (actual === id ? null : id))}
+              />
+            )}
           </div>
         </div>
       </div>

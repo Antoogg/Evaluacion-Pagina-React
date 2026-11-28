@@ -1,83 +1,75 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import FormInput from '../components/FormInput';
-import { login } from '../data/mockData';
+import { login } from '../services/authService';
 
 export default function LoginView() {
   const navigate = useNavigate();
-  
   const [formData, setFormData] = useState({ username: '', password: '' });
   const [mensaje, setMensaje] = useState({ texto: '', tipo: '' });
+  const [enviando, setEnviando] = useState(false);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    setMensaje({ texto: '', tipo: '' });
+  const handleSubmit = async (e) => {
+  e.preventDefault();
+  setMensaje({ texto: '', tipo: '' });
 
-    if (!formData.username.trim() || !formData.password.trim()) {
-      setMensaje({ texto: "Por favor, completa todos los campos.", tipo: "error" });
-      return;
-    }
+  if (!formData.username.trim() || !formData.password.trim()) {
+    setMensaje({ texto: 'Por favor, completa todos los campos.', tipo: 'error' });
+    return;
+  }
 
-    const usuarioEncontrado = login(formData.username, formData.password);
-
-    if (usuarioEncontrado) {
-      setMensaje({ texto: `¡Bienvenido/a, ${usuarioEncontrado.nombre}! Redirigiendo...`, tipo: "exito" });
-      
-      setTimeout(() => {
-        if (['Administrador', 'Guardia'].includes(usuarioEncontrado.rol)) {
-          navigate('/control');
-        } else {
-          navigate('/');
-        }
-      }, 1500);
-    } else {
-      setMensaje({ texto: "RUT/Usuario o contraseña incorrectos.", tipo: "error" });
-    }
-  };
+  try {
+    const usuario = await login(formData.username.trim(), formData.password);
+    setMensaje({ texto: `¡Bienvenido/a, ${usuario.nombre}! Redirigiendo...`, tipo: 'exito' });
+    setTimeout(() => {
+      navigate(['Administrador', 'Guardia'].includes(usuario.rol) ? '/control' : '/');
+    }, 1500);
+  } catch (err) {
+    setMensaje({ texto: err.message, tipo: 'error' });
+  }
+};
 
   return (
-    <div className="container" style={{ maxWidth: '400px', marginTop: '2rem' }}>
-      <h1 className="text-center mb-4">Inicio de Sesión</h1>
+    <div className="container" style={{ maxWidth: '450px', marginTop: '3rem' }}>
+      <h1 className="text-center mb-4">Iniciar Sesión</h1>
 
       {mensaje.texto && (
-        <div className={`alert ${mensaje.tipo === 'exito' ? 'alert-success' : 'alert-danger'}`} role="alert">
+        <div
+          className={`alert ${mensaje.tipo === 'exito' ? 'alert-success' : 'alert-danger'}`}
+          role="alert"
+        >
           {mensaje.texto}
         </div>
       )}
 
       <form onSubmit={handleSubmit} className="card p-4 shadow-sm">
         <FormInput
-          label="Usuario o RUT"
+          label="Correo o Usuario"
           name="username"
           value={formData.username}
           onChange={handleChange}
-          placeholder="RUT (ej: 223162485) o Usuario"
+          placeholder="ejemplo@duoc.cl"
         />
-
         <FormInput
           label="Contraseña"
           name="password"
           type="password"
           value={formData.password}
           onChange={handleChange}
-          placeholder="Contraseña"
+          placeholder="Ingrese su contraseña"
         />
 
-        <div className="mb-3 text-end">
-          <Link to="/recuperar" className="text-decoration-none">¿Olvidaste tu contraseña?</Link>
-        </div>
-
-        <button type="submit" className="btn btn-primary w-100">
-          Iniciar Sesión
+        <button type="submit" className="btn btn-primary w-100 mt-3" disabled={enviando}>
+          {enviando ? 'Ingresando...' : 'Ingresar'}
         </button>
       </form>
 
       <div className="mt-3 text-center">
-        ¿No tienes una cuenta? <Link to="/registro">Regístrate</Link>
+        ¿No tienes cuenta? <Link to="/registro">Regístrate aquí</Link>
       </div>
     </div>
   );

@@ -1,8 +1,8 @@
 import { Navigate, Outlet } from 'react-router-dom';
-import { getSesion } from '../data/mockData';
+import { getSession } from '../services/authService';
 
 export default function ProtectedRoute({ roles }) {
-  const usuario = getSesion();
+  const usuario = getSession();
 
   if (!usuario) {
     return <Navigate to="/login" replace />;
