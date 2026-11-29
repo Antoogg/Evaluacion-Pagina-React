@@ -48,7 +48,7 @@ export default function LoginView() {
 
       <form onSubmit={handleSubmit} className="card p-4 shadow-sm">
         <FormInput
-          label="Correo o Usuario"
+          label="RUT o Correo"
           name="username"
           value={formData.username}
           onChange={handleChange}
@@ -66,11 +66,12 @@ export default function LoginView() {
         <button type="submit" className="btn btn-primary w-100 mt-3" disabled={enviando}>
           {enviando ? 'Ingresando...' : 'Ingresar'}
         </button>
+
+        <div className="mt-3 text-center">
+        ¿Olvidaste tu contraseña? <Link to="/recuperar">Recuperala</Link>
+      </div>
       </form>
 
-      <div className="mt-3 text-center">
-        ¿No tienes cuenta? <Link to="/registro">Regístrate aquí</Link>
-      </div>
     </div>
   );
 }

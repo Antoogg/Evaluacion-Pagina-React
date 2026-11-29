@@ -108,10 +108,11 @@ export default function RegistroView() {
         <button type="submit" className="btn btn-primary w-100 mt-3" disabled={enviando}>
           {enviando ? 'Registrando...' : 'Registrarse'}
         </button>
-      </form>
-      <div className="mt-3 text-center">
+              <div className="mt-3 text-center">
         ¿Ya tienes cuenta? <Link to="/login">Inicia Sesión</Link>
       </div>
+      </form>
+
     </div>
   );
 }
