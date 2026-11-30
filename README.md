@@ -51,29 +51,28 @@ Frontend React (Puerto 5173) → API Gateway (Puerto 8080) → auth-service (Pue
   - El encabezado y el pie de página están presentes en todas las pantallas
   - Las tarjetas de la pantalla de inicio llevan a Control, Registro y Login.
   - Cada formulario trae enlaces para moverse entre pantallas: 
-    - "¿No tienes una cuenta? Regístrate"
-    - "¿Ya tienes cuenta? Inicia Sesión" 
-    - "Volver al inicio de sesión".
+    - <span style="color:#0000EE">¿Ya tienes cuenta? Inicia Sesión</span>
+    - <span style="color:#0000EE">¿Ya tienes cuenta? ¿Olvidaste tu contraseña? Recuperala</span>
 
-Rutas del sistema: / (inicio), /login, /registro, /recuperar y /control (protegida).
+**Rutas del sistema:** /inicio, /login, /registro, /recuperar y /control (protegida).
 
 - Crear una cuenta / Iniciar Sesión
 --
   - **Crear una cuenta:** desde la pantalla de inicio presiona "Crear Cuenta" (o ingresa a /registro) y completa el formulario:
-    - RUT: ingresa el RUT sin puntos ni guion (ejemplo: 123456789).
-    - Nombre completo.
-    - Correo electrónico: debe terminar en **@duoc.cl**, **@profesor.duoc.cl** o **@gmail.com**.
-    - Contraseña: entre 4 y 10 caracteres.
+    - **RUT**: ingresa el RUT sin puntos ni guion (ejemplo: 123456789).
+    - **Nombre completo.**
+    - **Correo electrónico:** debe terminar en **@duoc.cl**, **@profesor.duoc.cl** o **@gmail.com**.
+    - **Contraseña:** entre 4 y 10 caracteres.
   
   - Presiona "Registrarse". Si todo es correcto aparece <span style="color:#0a3622">`Cuenta creada con éxito`</span>   y el sistema te lleva al inicio de sesión. 
     - Las cuentas nuevas tienen el rol Empleado. 
     - Si el RUT o el correo ya existen, se mostrará un <span style="color:#c62828">mensaje de error.</span>
 
   - **Iniciar sesión:** desde la pantalla de inicio presiona  "Iniciar Sesión" y completa el formulario: 
-    - RUT o Correo
-    - Contraseña 
+    - **RUT o Correo**
+    - **Contraseña** 
   
-  - **Recuperar Contraseña:** : en el inicio de sesión presiona <span style="color:#0000EE">¿Olvidaste tu contraseña? Recuperala</span>  , escribe tu correo y presiona "Enviar Instrucciones". 
+  - **Recuperar Contraseña:** : en el inicio de sesión presiona <span style="color:#0000EE">¿Olvidaste tu contraseña? Recuperala</span>, escribe tu correo y presiona "Enviar Instrucciones". 
     - Si el correo es válido, el sistema muestra <span style="color:#0a3622">`Se han enviado las instrucciones a tu correo.`</span>  
     
     **(esta función es una simulación y aún no envía correos reales)**.
@@ -101,7 +100,7 @@ Rutas del sistema: / (inicio), /login, /registro, /recuperar y /control (protegi
 
 - **Acceso según el rol**
   - Administrador y Guardia: pueden entrar a /control.
-  - Empleado: si intenta entrar a /control, el sistema lo devuelve al /index
+  - Empleado: si intenta entrar a /control, el sistema lo devuelve al /inicio
   - Sin sesión iniciada: el sistema redirige al /login.
 
 
@@ -121,3 +120,7 @@ The React Compiler is not enabled on this template because of its impact on dev 
 ## Expanding the ESLint configuration
 
 If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+
+## 
+
+![Logo](https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/Logo_DuocUC.svg/1280px-Logo_DuocUC.svg.png?utm_source=es.wikipedia.org&utm_campaign=index&utm_content=thumbnail)
