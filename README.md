@@ -65,13 +65,19 @@ Rutas del sistema: / (inicio), /login, /registro, /recuperar y /control (protegi
     - Correo electrónico: debe terminar en **@duoc.cl**, **@profesor.duoc.cl** o **@gmail.com**.
     - Contraseña: entre 4 y 10 caracteres.
   
-  - Presiona "Registrarse". Si todo es correcto aparece "Cuenta creada con éxito" y el sistema te lleva al inicio de sesión. 
+  - Presiona "Registrarse". Si todo es correcto aparece <span style="color:#0a3622">`Cuenta creada con éxito`</span>   y el sistema te lleva al inicio de sesión. 
     - Las cuentas nuevas tienen el rol Empleado. 
-    - Si el RUT o el correo ya existen, se mostrará un mensaje de error.
+    - Si el RUT o el correo ya existen, se mostrará un <span style="color:#c62828">mensaje de error.</span>
 
   - **Iniciar sesión:** desde la pantalla de inicio presiona  "Iniciar Sesión" y completa el formulario: 
     - RUT o Correo
     - Contraseña 
+  
+  - **Recuperar Contraseña:** : en el inicio de sesión presiona <span style="color:#0000EE">¿Olvidaste tu contraseña? Recuperala</span>  , escribe tu correo y presiona "Enviar Instrucciones". 
+    - Si el correo es válido, el sistema muestra <span style="color:#0a3622">`Se han enviado las instrucciones a tu correo.`</span>  
+    
+    **(esta función es una simulación y aún no envía correos reales)**.
+
   - Presiona "Ingresar". Se mostrará un mensaje de bienvenida y el sistema te redirige: 
     - Los Administradores y Guardias van al panel de control 
     - A los Empleados a la pantalla de inicio. 
@@ -95,7 +101,7 @@ Rutas del sistema: / (inicio), /login, /registro, /recuperar y /control (protegi
 
 - **Acceso según el rol**
   - Administrador y Guardia: pueden entrar a /control.
-  - Empleado: si intenta entrar a /control, el sistema lo devuelve a la pantalla de inicio.
+  - Empleado: si intenta entrar a /control, el sistema lo devuelve al /index
   - Sin sesión iniciada: el sistema redirige al /login.
 
 
