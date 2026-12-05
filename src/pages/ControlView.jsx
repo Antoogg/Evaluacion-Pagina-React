@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react';
 import FormularioMovimiento from '../components/edificio/FormularioMovimiento';
 import PanelEdificios from '../components/edificio/PanelEdificios';
-import { listarEdificios, obtenerDatos, registrarMovimiento } from '../services/edificioService';
+import { listarEdificios } from '../services/edificioService';
+import { obtenerDatos } from '../services/personaService';
+import { registrarMovimiento } from '../services/movimientoService';
 import '../styles/control.css';
 
 function ControlView() {
@@ -27,19 +29,19 @@ function ControlView() {
       .finally(() => setCargando(false));
   }, []);
 
-  const handleRegistrar = async ({ nombre, rut, idEdificio, tipo }) => {
-    try {
-      await registrarMovimiento({ nombre, rut, idEdificio, tipo });
-      setDatos(await obtenerDatos());
-      setIdAbierto(idEdificio);
-      setMensaje({
-        texto: `${nombre}: ${tipo.startsWith('Entrada') ? 'entrada' : 'salida'} registrada.`,
-        tipo: 'success',
-      });
-    } catch (error) {
-      setMensaje({ texto: error.message, tipo: 'danger' });
-    }
-  };
+const handleRegistrar = async ({ nombre, rut, idEdificio, tipo }) => {
+  try {
+    const res = await registrarMovimiento({ nombre, rut, idEdificio, tipo });
+    setDatos(await obtenerDatos());
+    setIdAbierto(idEdificio);
+    setMensaje({
+      texto: res?.mensaje ?? `${nombre}: ${tipo.startsWith('Entrada') ? 'entrada' : 'salida'} registrada.`,
+      tipo: 'success',
+    });
+  } catch (error) {
+    setMensaje({ texto: error.message, tipo: 'danger' });
+  }
+};
 
   const personas = Object.values(datos).flat();
   const totalDentro = personas.filter((p) => p.estado === 'Dentro').length;
