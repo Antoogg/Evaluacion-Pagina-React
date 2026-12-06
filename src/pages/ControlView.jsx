@@ -7,18 +7,7 @@ import { getSesion } from '../services/session';
 import { registrarMovimiento } from '../services/movimientoService';
 import '../styles/control.css';
 
-const puedeEliminar = getSesion()?.rol === 'Administrador';
 
-const handleEliminar = async (idEdificio, rut) => {
-  if (!window.confirm(`¿Eliminar a la persona con RUT ${rut}?`)) return;
-  try {
-    await eliminarPersona(idEdificio, rut);
-    setDatos(await obtenerDatos());
-    setMensaje({ texto: 'Persona eliminada.', tipo: 'success' });
-  } catch (error) {
-    setMensaje({ texto: error.message, tipo: 'danger' });
-  }
-};
 
 function ControlView() {
   const [edificios, setEdificios] = useState([]);
@@ -26,6 +15,10 @@ function ControlView() {
   const [idAbierto, setIdAbierto] = useState(null);
   const [mensaje, setMensaje] = useState(null);
   const [cargando, setCargando] = useState(true);
+
+  const puedeEliminar = getSesion()?.rol === 'Administrador';
+
+
 
   useEffect(() => {
     Promise.all([listarEdificios(), obtenerDatos()])
@@ -43,19 +36,30 @@ function ControlView() {
       .finally(() => setCargando(false));
   }, []);
 
-const handleRegistrar = async ({ nombre, rut, idEdificio, tipo }) => {
-  try {
-    const res = await registrarMovimiento({ nombre, rut, idEdificio, tipo });
-    setDatos(await obtenerDatos());
-    setIdAbierto(idEdificio);
-    setMensaje({
-      texto: res?.mensaje ?? `${nombre}: ${tipo.startsWith('Entrada') ? 'entrada' : 'salida'} registrada.`,
-      tipo: 'success',
-    });
-  } catch (error) {
-    setMensaje({ texto: error.message, tipo: 'danger' });
-  }
-};
+  const handleEliminar = async (idEdificio, rut) => {
+    if (!window.confirm(`¿Eliminar a la persona con RUT ${rut}?`)) return;
+    try {
+      await eliminarPersona(idEdificio, rut);
+      setDatos(await obtenerDatos());
+      setMensaje({ texto: 'Persona eliminada.', tipo: 'success' });
+    } catch (error) {
+      setMensaje({ texto: error.message, tipo: 'danger' });
+    }
+  };
+
+  const handleRegistrar = async ({ nombre, rut, idEdificio, tipo }) => {
+    try {
+      const res = await registrarMovimiento({ nombre, rut, idEdificio, tipo });
+      setDatos(await obtenerDatos());
+      setIdAbierto(idEdificio);
+      setMensaje({
+        texto: res?.mensaje ?? `${nombre}: ${tipo.startsWith('Entrada') ? 'entrada' : 'salida'} registrada.`,
+        tipo: 'success',
+      });
+    } catch (error) {
+      setMensaje({ texto: error.message, tipo: 'danger' });
+    }
+  };
 
   const personas = Object.values(datos).flat();
   const totalDentro = personas.filter((p) => p.estado === 'Dentro').length;
