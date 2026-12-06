@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import FormInput from '../components/FormInput';
 import { login } from '../services/authService';
+import { normalizarRut } from '../utils/validators';
 
 export default function LoginView() {
   const navigate = useNavigate();
@@ -14,24 +15,26 @@ export default function LoginView() {
   };
 
   const handleSubmit = async (e) => {
-  e.preventDefault();
-  setMensaje({ texto: '', tipo: '' });
+    e.preventDefault();
+    setMensaje({ texto: '', tipo: '' });
 
-  if (!formData.username.trim() || !formData.password.trim()) {
-    setMensaje({ texto: 'Por favor, completa todos los campos.', tipo: 'error' });
-    return;
-  }
+    if (!formData.username.trim() || !formData.password.trim()) {
+      setMensaje({ texto: 'Por favor, completa todos los campos.', tipo: 'error' });
+      return;
+    }
 
-  try {
-    const usuario = await login(formData.username.trim(), formData.password);
-    setMensaje({ texto: `¡Bienvenido/a, ${usuario.nombre}! Redirigiendo...`, tipo: 'exito' });
-    setTimeout(() => {
-      navigate(['Administrador', 'Guardia'].includes(usuario.rol) ? '/control' : '/');
-    }, 1500);
-  } catch (err) {
-    setMensaje({ texto: err.message, tipo: 'error' });
-  }
-};
+    setEnviando(true);
+    try {
+      const usuario = await login(formData.username.trim(), formData.password);
+      setMensaje({ texto: `¡Bienvenido/a, ${usuario.nombre}! Redirigiendo...`, tipo: 'exito' });
+      setTimeout(() => {
+        navigate(['Administrador', 'Guardia'].includes(usuario.rol) ? '/control' : '/');
+      }, 1500);
+    } catch (err) {
+      setMensaje({ texto: err.message, tipo: 'error' });
+      setEnviando(false);
+    }
+  };
 
   return (
     <div className="container" style={{ maxWidth: '450px', marginTop: '3rem' }}>
@@ -68,8 +71,8 @@ export default function LoginView() {
         </button>
 
         <div className="mt-3 text-center">
-        ¿Olvidaste tu contraseña? <Link to="/recuperar">Recuperala</Link>
-      </div>
+          ¿Olvidaste tu contraseña? <Link to="/recuperar">Recuperala</Link>
+        </div>
       </form>
 
     </div>

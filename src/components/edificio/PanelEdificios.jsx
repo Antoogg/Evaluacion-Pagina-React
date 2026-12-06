@@ -1,6 +1,6 @@
 import TablaPersonas from './TablaPersonas';
 
-function EdificioItem({ id, nombre, personas, abierto, onToggle }) {
+function EdificioItem({ id, nombre, personas, abierto, onToggle, onEliminar }) {
   const dentro = personas.filter((p) => p.estado === 'Dentro').length;
 
   return (
@@ -18,14 +18,14 @@ function EdificioItem({ id, nombre, personas, abierto, onToggle }) {
       </h2>
       <div className={`accordion-collapse collapse ${abierto ? 'show' : ''}`}>
         <div className="accordion-body p-0">
-          <TablaPersonas personas={personas} />
+          <TablaPersonas personas={personas} onEliminar={onEliminar ? (rut) => onEliminar(id, rut) : undefined} />
         </div>
       </div>
     </div>
   );
 }
 
-function PanelEdificios({ edificios, datos, idAbierto, onToggle }) {
+function PanelEdificios({ edificios, datos, idAbierto, onToggle, onEliminar }) {
   return (
     <div className="accordion">
       {edificios.map((ed) => (
@@ -36,6 +36,7 @@ function PanelEdificios({ edificios, datos, idAbierto, onToggle }) {
           personas={datos[ed.id] ?? []}
           abierto={idAbierto === ed.id}
           onToggle={onToggle}
+          onEliminar={onEliminar}
         />
       ))}
     </div>

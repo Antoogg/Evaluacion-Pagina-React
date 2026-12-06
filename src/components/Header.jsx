@@ -5,8 +5,8 @@ import logo from '../assets/Logo2-removebg-preview.png';
 const ENLACES = [
   { texto: 'Inicio', href: "/" },
   { texto: 'Control Entradas-Salidas', href: "/control" },
-  { texto: 'Iniciar Sesión', href: "/login" },
-  { texto: 'Crear Cuenta', href: "/registro" },
+  { texto: 'Ingresar', href: "/login" },
+  { texto: 'Registrarse', href: "/registro" },
 ];
 
 function Header({ enlaces = ENLACES }) {

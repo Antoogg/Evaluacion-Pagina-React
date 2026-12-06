@@ -44,7 +44,7 @@ export default function InicioView() {
           <div className="card h-100 shadow-sm text-center p-4">
             <h3 className="h5 fw-bold">Creación de Cuentas</h3>
             <p className="text-muted">Registro y edición de perfiles de usuario.</p>
-            <Link to="/registro" className="btn btn-primary mt-auto">Crear Cuentas</Link>
+            <Link to="/registro" className="btn btn-primary mt-auto">Registrar Cuenta</Link>
           </div>
         </article>
 

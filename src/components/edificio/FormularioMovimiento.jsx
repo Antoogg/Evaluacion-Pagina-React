@@ -88,7 +88,7 @@ function FormularioMovimiento({ edificios, onRegistrar }) {
                 onChange={() => setAccion(t.valor)}
               />
               <label
-                className={`btn btn-outline-${t.color} w-100`}
+                className={`btn btn-outline-${t.color} w-100 fw-medium `}
                 htmlFor={`btn-radio-${t.valor}`}
               >
                 {t.etiqueta}
@@ -115,7 +115,7 @@ function FormularioMovimiento({ edificios, onRegistrar }) {
         </div>
       </div>
 
-      <button type="submit" className="btn btn-primary w-100 fw-bold mt-2">
+      <button type="submit" className="btn btn-primary w-100 fw-medium btn-registrar">
         Registrar Movimiento
       </button>
     </form>

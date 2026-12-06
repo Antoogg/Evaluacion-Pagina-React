@@ -1,6 +1,8 @@
 const KEY = 'sesion';
 const ROLES = {
   ADMINISTRADOR: 'Administrador',
+  JEFE_OPERACIONES: 'Jefe de Operaciones',
+  SUPERVISOR: 'Supervisor',
   GUARDIA: 'Guardia',
   EMPLEADO: 'Empleado',
 };

@@ -2,9 +2,23 @@ import { useState, useEffect } from 'react';
 import FormularioMovimiento from '../components/edificio/FormularioMovimiento';
 import PanelEdificios from '../components/edificio/PanelEdificios';
 import { listarEdificios } from '../services/edificioService';
-import { obtenerDatos } from '../services/personaService';
+import { obtenerDatos, eliminarPersona } from '../services/personaService';
+import { getSesion } from '../services/session';
 import { registrarMovimiento } from '../services/movimientoService';
 import '../styles/control.css';
+
+const puedeEliminar = getSesion()?.rol === 'Administrador';
+
+const handleEliminar = async (idEdificio, rut) => {
+  if (!window.confirm(`¿Eliminar a la persona con RUT ${rut}?`)) return;
+  try {
+    await eliminarPersona(idEdificio, rut);
+    setDatos(await obtenerDatos());
+    setMensaje({ texto: 'Persona eliminada.', tipo: 'success' });
+  } catch (error) {
+    setMensaje({ texto: error.message, tipo: 'danger' });
+  }
+};
 
 function ControlView() {
   const [edificios, setEdificios] = useState([]);
@@ -86,6 +100,7 @@ const handleRegistrar = async ({ nombre, rut, idEdificio, tipo }) => {
                 datos={datos}
                 idAbierto={idAbierto}
                 onToggle={(id) => setIdAbierto((actual) => (actual === id ? null : id))}
+                onEliminar={puedeEliminar ? handleEliminar : undefined}
               />
             )}
           </div>

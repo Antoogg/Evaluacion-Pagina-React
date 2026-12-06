@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import FormInput from '../components/FormInput';
-import { validarRut, validarCorreo, validarClave } from '../utils/validators';
+import { validarRut, validarCorreo, validarClave, normalizarRut } from '../utils/validators';
 import { registrar } from '../services/authService';
 
 export default function RegistroView() {
@@ -41,7 +41,7 @@ export default function RegistroView() {
     try {
       await registrar({
         ...formData,
-        rut: formData.rut.trim(),
+        rut: normalizarRut(formData.rut.trim()),
         nombre: formData.nombre.trim(),
         email: formData.email.trim(),
       });
@@ -108,9 +108,9 @@ export default function RegistroView() {
         <button type="submit" className="btn btn-primary w-100 mt-3" disabled={enviando}>
           {enviando ? 'Registrando...' : 'Registrarse'}
         </button>
-              <div className="mt-3 text-center">
-        ¿Ya tienes cuenta? <Link to="/login">Inicia Sesión</Link>
-      </div>
+        <div className="mt-3 text-center">
+          ¿Ya tienes cuenta? <Link to="/login">Inicia Sesión</Link>
+        </div>
       </form>
 
     </div>

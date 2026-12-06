@@ -33,5 +33,9 @@ export async function request(path, { method = 'GET', body } = {}) {
     throw new Error(data?.message ?? data?.error ?? `Error ${response.status}`);
   }
 
+  if (response.status === 403) {
+    throw new Error('No tienes permisos para realizar esta acción.');
+  }
+
   return data;
 }

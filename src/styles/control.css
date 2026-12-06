@@ -1,7 +1,7 @@
 .control-header-banner {
   background: linear-gradient(135deg, #091e3d 0%, #1e3a8a 100%);
   color: #ffffff;
-  border-radius: 8px;
+  border-radius: 5px;
   padding: 1.5rem;
   margin-bottom: 1.5rem;
 }
@@ -10,19 +10,31 @@
   background-color: #2e7d32;
   border-color: #2e7d32;
   color: #ffffff;
-
 }
 
 .btn-outline-success.w-100:hover {
-  background-color: #195325;
-  border-color: #0e3b18;
+  background-color: #265529;
+  border-color: #265529;
   color: #ffffff;
 }
 
-.btn-check:checked+.btn-outline-success,
-.btn-check:active+.btn-outline-success {
-  background-color: #195325;
-  border-color: #195325;
+.btn-check:checked + .btn-outline-success,
+.btn-check:active + .btn-outline-success {
+  background-color: #204723;
+  border-color: #204723;
+  color: #ffffff;
+}
+
+.btn-registrar {
+  background-color: #1d4ed8;
+  border-color: #1d4ed8;
+  color: #ffffff;
+}
+
+.btn-registrar:hover,
+.btn-registrar:focus {
+  background-color: #1e3a8a;
+  border-color: #1e3a8a;
   color: #ffffff;
 }
 
@@ -30,22 +42,26 @@
   background-color: #c62828;
   border-color: #c62828;
   color: #ffffff;
-
 }
 
 .btn-outline-danger.w-100:hover {
-  background-color: #631313;
-  border-color: #631313;
+  background-color: #942020;
+  border-color: #942020;
   color: #ffffff;
 }
 
-.btn-check:checked+.btn-outline-danger,
-.btn-check:active+.btn-outline-danger {
-  background-color: #631313;
-  border-color: #631313;
+.btn-check:checked + .btn-outline-danger,
+.btn-check:active + .btn-outline-danger {
+  background-color: #7b2121;
+  border-color: #7b2121;
   color: #ffffff;
 }
 
+.badge-text-bg-info {
+  background-color: #7b2121;
+  border-color: #7b2121;
+  color: #ffffff;
+}
 
 .card-control {
   border: none;
@@ -54,24 +70,26 @@
   background-color: #ffffff;
 }
 
-.badge-status-dentro {
-  background-color: #155724;
+.badge-status-dentro,
+.badge-status-fuera {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-width: 72px;
   color: #ffffff;
   font-weight: 600;
-  padding: 0.2em 0.5em;
+  padding: 0.25em 0.6em;
   font-size: 0.80rem;
   border-radius: 4px;
 }
 
+.badge-status-dentro {
+  background-color: #155724;
+}
+
 .badge-status-fuera {
   background-color: #c62828;
-  color: #ffffff;
-  font-weight: 600;
-  padding: 0.35em 0.65em;
-  border-radius: 6px;
-  padding: 0.2em 0.5em;
-  font-size: 0.80rem;
-  border-radius: 4px;
 }
 
 .tabla-control th {
