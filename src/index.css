@@ -7,14 +7,26 @@
 /* Reset general */
 * {
   box-sizing: border-box;
+}
+
+html,
+body {
   margin: 0;
   padding: 0;
+  width: 100%;
+  min-height: 100vh;
 }
 
 body {
   font-family: system-ui, -apple-system, sans-serif;
   background-color: #f8fafc;
   color: #1e293b;
+  display: flex;
+  flex-direction: column;
+}
+
+#root {
+  width: 100%;
   min-height: 100vh;
   display: flex;
   flex-direction: column;

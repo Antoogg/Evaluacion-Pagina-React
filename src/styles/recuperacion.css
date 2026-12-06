@@ -7,3 +7,26 @@
   border: none;
   border-radius: 10px;
 }
+
+.recuperacion-card .btn-primary {
+  border-radius: 10px;
+  font-weight: 500;
+}
+
+.recuperacion-card .btn-primary:hover,
+.recuperacion-card .btn-primary:focus {
+  background-color: #1e3a8a;
+  border-color: #1e3a8a;
+}
+
+.recuperacion-footer-link a {
+  color: #091e3d;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.recuperacion-footer-link a:hover,
+.recuperacion-footer-link a:focus {
+  color: #1e3a8a;
+  text-decoration: underline;
+}

@@ -20,7 +20,7 @@ function Header({ enlaces = ENLACES }) {
         <div className="contenedor-logo">
           <Link to="/" className="enlace-logo" onClick={cerrarMenu}>
             <h1 className="titulo-empresa">Acceso Seguro</h1>
-            <span className="subtitulo-empresa">Soluciones de control de acceso y asistencia</span>
+            <p className="mb-0 text-white-50">Soluciones de control de acceso y asistencia</p>
           </Link>
         </div>
 

@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import FormInput from '../components/FormInput';
 import { login } from '../services/authService';
 import { normalizarRut } from '../utils/validators';
+import '../styles/login.css';
 
 export default function LoginView() {
   const navigate = useNavigate();
@@ -37,8 +38,8 @@ export default function LoginView() {
   };
 
   return (
-    <div className="container" style={{ maxWidth: '450px', marginTop: '3rem' }}>
-      <h1 className="text-center mb-4">Iniciar Sesión</h1>
+    <div className="container login-container">
+      <h1 className="text-center mb-4 login-title">Iniciar Sesión</h1>
 
       {mensaje.texto && (
         <div
@@ -49,7 +50,7 @@ export default function LoginView() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="card p-4 shadow-sm">
+      <form onSubmit={handleSubmit} className="card p-4 shadow-sm login-card">
         <FormInput
           label="RUT o Correo"
           name="username"
@@ -70,11 +71,10 @@ export default function LoginView() {
           {enviando ? 'Ingresando...' : 'Ingresar'}
         </button>
 
-        <div className="mt-3 text-center">
-          ¿Olvidaste tu contraseña? <Link to="/recuperar">Recuperala</Link>
+        <div className="mt-3 text-center login-footer-link">
+          <Link to="/recuperar">¿Olvidaste tu contraseña?</Link>
         </div>
       </form>
-
     </div>
   );
 }

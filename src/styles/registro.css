@@ -1,10 +1,38 @@
 .registro-container {
   max-width: 500px;
-  margin-top: 2.5rem;
+  margin-top: 2rem;
+}
+
+.registro-title {
+  color: #091e3d;
+  font-weight: 700;
 }
 
 .registro-card {
   border: none;
-  border-radius: 50px;
+  border-radius: 20px;
   background-color: #ffffff;
+}
+
+.registro-card .btn-primary {
+  border-radius: 10px;
+  font-weight: 500;
+}
+
+.registro-card .btn-primary:hover,
+.registro-card .btn-primary:focus {
+  background-color: #1e3a8a;
+  border-color: #1e3a8a;
+}
+
+.registro-footer-link a {
+  color: #111112;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.registro-footer-link a:hover,
+.registro-footer-link a:focus {
+  color: #1e3a8a;
+  text-decoration: underline;
 }

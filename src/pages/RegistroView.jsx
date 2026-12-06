@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import FormInput from '../components/FormInput';
 import { validarRut, validarCorreo, validarClave, normalizarRut } from '../utils/validators';
 import { registrar } from '../services/authService';
+import '../styles/registro.css';
 
 export default function RegistroView() {
   const navigate = useNavigate();
@@ -57,8 +58,8 @@ export default function RegistroView() {
   };
 
   return (
-    <div className="container" style={{ maxWidth: '500px', marginTop: '2rem' }}>
-      <h1 className="text-center mb-4">Crear Cuenta</h1>
+    <div className="container registro-container">
+      <h1 className="text-center mb-4 registro-title">Crear Cuenta</h1>
 
       {mensaje.texto && (
         <div
@@ -69,7 +70,7 @@ export default function RegistroView() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="card p-4 shadow-sm">
+      <form onSubmit={handleSubmit} className="card p-4 shadow-sm registro-card">
         <FormInput
           label="RUT"
           name="rut"
@@ -108,11 +109,11 @@ export default function RegistroView() {
         <button type="submit" className="btn btn-primary w-100 mt-3" disabled={enviando}>
           {enviando ? 'Registrando...' : 'Registrarse'}
         </button>
-        <div className="mt-3 text-center">
-          ¿Ya tienes cuenta? <Link to="/login">Inicia Sesión</Link>
+
+        <div className="mt-3 text-center registro-footer-link">
+          <Link to="/login">¿Ya tienes cuenta?</Link>
         </div>
       </form>
-
     </div>
   );
 }

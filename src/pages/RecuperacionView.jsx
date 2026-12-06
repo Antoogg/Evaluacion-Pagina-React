@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import FormInput from '../components/FormInput';
 import { validarCorreo } from '../utils/validators';
+import '../styles/recuperacion.css';
 
 export default function RecuperacionView() {
   const [email, setEmail] = useState('');
@@ -22,12 +23,12 @@ export default function RecuperacionView() {
   };
 
   return (
-    <div className="container" style={{ maxWidth: '400px', marginTop: '2rem' }}>
+    <div className="container recuperacion-container">
       <h1 className="text-center mb-4">Recuperar Contraseña</h1>
 
       {mensaje && <div className="alert alert-success">{mensaje}</div>}
 
-      <form onSubmit={handleSubmit} className="card p-4 shadow-sm">
+      <form onSubmit={handleSubmit} className="card p-4 shadow-sm recuperacion-card">
         <FormInput
           label="Correo Electrónico"
           name="email"
@@ -37,13 +38,14 @@ export default function RecuperacionView() {
           error={error}
           placeholder="ejemplo@duoc.cl"
         />
-        <button type="submit" className="btn btn-primary w-100">
+        <button type="submit" className="btn btn-primary w-100 mt-3">
           Enviar Instrucciones
         </button>
+        <div className="mt-3 text-center recuperacion-footer-link">
+          <Link to="/login">Volver al inicio de sesión</Link>
+        </div>
       </form>
-      <div className="mt-3 text-center">
-        <Link to="/login">Volver al inicio de sesión</Link>
-      </div>
+
     </div>
   );
 }
