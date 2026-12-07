@@ -28,15 +28,20 @@ export default function RecuperacionView() {
 
       {mensaje && <div className="alert alert-success">{mensaje}</div>}
 
-      <form onSubmit={handleSubmit} className="card p-4 shadow-sm recuperacion-card">
+      <form onSubmit={handleSubmit} className="card p-4 shadow-sm recuperacion-card" noValidate>
         <FormInput
           label="Correo Electrónico"
           name="email"
           type="email"
           value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          onChange={(e) => {
+            setEmail(e.target.value);
+            if (error) setError('');
+          }}
           error={error}
           placeholder="ejemplo@duoc.cl"
+          hint="Usa tu correo @duoc.cl, @profesor.duoc.cl o @gmail.com."
+          required
         />
         <button type="submit" className="btn btn-primary w-100 mt-3">
           Enviar Instrucciones

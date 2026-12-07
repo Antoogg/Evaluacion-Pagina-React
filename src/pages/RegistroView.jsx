@@ -15,6 +15,7 @@ export default function RegistroView() {
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
     setErrores({ ...errores, [e.target.name]: '' });
+    if (mensaje.texto) setMensaje({ texto: '', tipo: '' });
   };
 
   const handleSubmit = async (e) => {
@@ -23,9 +24,14 @@ export default function RegistroView() {
 
     setMensaje({ texto: '', tipo: '' });
     const nuevosErrores = {};
+    const nombreLimpio = formData.nombre.trim();
 
     if (!validarRut(formData.rut)) nuevosErrores.rut = 'RUT inválido';
-    if (!formData.nombre.trim()) nuevosErrores.nombre = 'El nombre es obligatorio';
+    if (!nombreLimpio) {
+      nuevosErrores.nombre = 'El nombre es obligatorio';
+    } else if (nombreLimpio.length < 2) {
+      nuevosErrores.nombre = 'El nombre debe tener al menos 2 caracteres';
+    }
     if (!validarCorreo(formData.email)) {
       nuevosErrores.email = 'Correo inválido (use @duoc.cl, @profesor.duoc.cl o @gmail.com)';
     }
@@ -43,7 +49,7 @@ export default function RegistroView() {
       await registrar({
         ...formData,
         rut: normalizarRut(formData.rut.trim()),
-        nombre: formData.nombre.trim(),
+        nombre: nombreLimpio,
         email: formData.email.trim(),
       });
       setMensaje({
@@ -70,7 +76,7 @@ export default function RegistroView() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="card p-4 shadow-sm registro-card">
+      <form onSubmit={handleSubmit} className="card p-4 shadow-sm registro-card" noValidate>
         <FormInput
           label="RUT"
           name="rut"
@@ -78,6 +84,8 @@ export default function RegistroView() {
           onChange={handleChange}
           error={errores.rut}
           placeholder="Ej: 123456789"
+          hint="Sin puntos ni guion, 8 o 9 caracteres (terminado en dígito o K)."
+          required
         />
         <FormInput
           label="Nombre Completo"
@@ -86,6 +94,7 @@ export default function RegistroView() {
           onChange={handleChange}
           error={errores.nombre}
           placeholder="Juan Pérez"
+          required
         />
         <FormInput
           label="Correo Electrónico"
@@ -95,6 +104,8 @@ export default function RegistroView() {
           onChange={handleChange}
           error={errores.email}
           placeholder="ejemplo@duoc.cl"
+          hint="Dominios permitidos: @duoc.cl, @profesor.duoc.cl o @gmail.com."
+          required
         />
         <FormInput
           label="Contraseña"
@@ -104,6 +115,8 @@ export default function RegistroView() {
           onChange={handleChange}
           error={errores.pass}
           placeholder="Mínimo 4 caracteres"
+          hint="Debe tener entre 4 y 10 caracteres."
+          required
         />
 
         <button type="submit" className="btn btn-primary w-100 mt-3" disabled={enviando}>

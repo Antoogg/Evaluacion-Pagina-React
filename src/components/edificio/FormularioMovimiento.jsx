@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { validarMovimiento } from '../../utils/validators.js';
+import { normalizarRut, validarMovimiento } from '../../utils/validators.js';
 
 const TIPOS = [
   { valor: 'Entrada', etiqueta: 'Entrada', color: 'success' },
@@ -10,11 +10,15 @@ function FormularioMovimiento({ edificios, onRegistrar }) {
   const [nombre, setNombre] = useState('');
   const [rut, setRut] = useState('');
   const [idEdificio, setIdEdificio] = useState('');
-
   const [accion, setAccion] = useState('Entrada');
   const [esVisitante, setEsVisitante] = useState(false);
-
   const [errores, setErrores] = useState({});
+
+  const limpiarError = (campo) => {
+    if (errores[campo]) {
+      setErrores((prev) => ({ ...prev, [campo]: '' }));
+    }
+  };
 
   const manejarEnvio = (e) => {
     e.preventDefault();
@@ -24,7 +28,12 @@ function FormularioMovimiento({ edificios, onRegistrar }) {
 
     const tipoFinal = `${accion}${esVisitante ? 'Visitante' : ''}`;
 
-    onRegistrar({ nombre: nombre.trim(), rut: rut.trim(), idEdificio, tipo: tipoFinal });
+    onRegistrar({
+      nombre: nombre.trim(),
+      rut: normalizarRut(rut),
+      idEdificio,
+      tipo: tipoFinal,
+    });
     setNombre('');
     setRut('');
   };
@@ -39,7 +48,11 @@ function FormularioMovimiento({ edificios, onRegistrar }) {
           className={`form-control ${errores.nombre ? 'is-invalid' : ''}`}
           placeholder="Ej: Juan Pérez"
           value={nombre}
-          onChange={(e) => setNombre(e.target.value)}
+          aria-invalid={Boolean(errores.nombre)}
+          onChange={(e) => {
+            setNombre(e.target.value);
+            limpiarError('nombre');
+          }}
         />
         {errores.nombre && <div className="invalid-feedback">{errores.nombre}</div>}
       </div>
@@ -52,8 +65,16 @@ function FormularioMovimiento({ edificios, onRegistrar }) {
           className={`form-control ${errores.rut ? 'is-invalid' : ''}`}
           placeholder="Sin puntos ni guion (ej: 123456789)"
           value={rut}
-          onChange={(e) => setRut(e.target.value)}
+          aria-invalid={Boolean(errores.rut)}
+          aria-describedby="rut-movimiento-hint"
+          onChange={(e) => {
+            setRut(e.target.value);
+            limpiarError('rut');
+          }}
         />
+        <div id="rut-movimiento-hint" className="form-text">
+          8 o 9 caracteres sin puntos ni guion (terminado en dígito o K).
+        </div>
         {errores.rut && <div className="invalid-feedback">{errores.rut}</div>}
       </div>
 
@@ -63,7 +84,11 @@ function FormularioMovimiento({ edificios, onRegistrar }) {
           id="selectEdificio"
           className={`form-select ${errores.edificio ? 'is-invalid' : ''}`}
           value={idEdificio}
-          onChange={(e) => setIdEdificio(e.target.value)}
+          aria-invalid={Boolean(errores.edificio)}
+          onChange={(e) => {
+            setIdEdificio(e.target.value);
+            limpiarError('edificio');
+          }}
         >
           <option value="" disabled hidden>Selecciona un edificio...</option>
           {edificios.map((ed) => (

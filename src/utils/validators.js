@@ -1,6 +1,6 @@
 export function normalizarRut(rut) {
   if (typeof rut !== 'string') return '';
-  return rut.replace(/[.\-]/g, '').toUpperCase();
+  return rut.trim().replace(/[.-]/g, '').toUpperCase();
 }
 
 export function validarRut(rut) {
@@ -12,31 +12,38 @@ export function validarRut(rut) {
 }
 
 export function validarCorreo(email) {
-  if (!email) return false;
+  if (typeof email !== 'string') return false;
+  const limpio = email.trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(limpio)) return false;
   const dominiosPermitidos = ['@duoc.cl', '@profesor.duoc.cl', '@gmail.com'];
-  return dominiosPermitidos.some(dominio => email.toLowerCase().endsWith(dominio));
+  return dominiosPermitidos.some((dominio) => limpio.endsWith(dominio));
 }
 
 export function validarClave(clave) {
-  if (!clave) return false;
+  if (typeof clave !== 'string' || clave.trim().length === 0) return false;
   return clave.length >= 4 && clave.length <= 10;
 }
 
 export function validarMovimiento({ nombre, rut, idEdificio }) {
-  const errores = {}
+  const errores = {};
+  const nombreLimpio = typeof nombre === 'string' ? nombre.trim() : '';
 
-  if (nombre.trim() == '') errores.nombre = 'Tienes que agregar un nombre.';
+  if (nombreLimpio === '') {
+    errores.nombre = 'Tienes que agregar un nombre.';
+  } else if (nombreLimpio.length < 2) {
+    errores.nombre = 'El nombre debe tener al menos 2 caracteres.';
+  }
 
-  const rutLimpio = rut.trim();
-  if (rutLimpio == '') {
+  const rutLimpio = typeof rut === 'string' ? rut.trim() : '';
+  if (rutLimpio === '') {
     errores.rut = 'Tienes que agregar un RUT.';
-  } else if (rutLimpio.length !== 9) {
-    errores.rut = 'El RUT debe tener 9 caracteres'
+  } else if (!validarRut(rutLimpio)) {
+    errores.rut = 'RUT inválido (8 o 9 caracteres sin puntos ni guion, ej: 123456789).';
   }
 
   if (!idEdificio) errores.edificio = 'Tienes que escoger un edificio.';
 
-  return errores
+  return errores;
 }
 
 export const esEntrada = (tipo) => tipo.startsWith('Entrada');
