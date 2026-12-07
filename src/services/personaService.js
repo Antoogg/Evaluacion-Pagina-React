@@ -9,16 +9,16 @@ const aFront = (p) => ({
 });
 
 export async function obtenerDatos() {
-  const datos = await request('/api/v1/persona');
+  const datos = await request('/api/personas');
   return Object.fromEntries(
     Object.entries(datos).map(([id, personas]) => [id, personas.map(aFront)])
   );
 }
 
 export async function obtenerPersonasEdificio(idEdificio) {
-  const lista = await request(`/api/v1/persona/${idEdificio}`);
+  const lista = await request(`/api/personas/${idEdificio}`);
   return lista.map(aFront);
 }
 
 export const eliminarPersona = (idEdificio, rut) =>
-  request(`/api/v1/persona/${idEdificio}/${rut}`, { method: 'DELETE' });
+  request(`/api/personas/${idEdificio}/${rut}`, { method: 'DELETE' });

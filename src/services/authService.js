@@ -2,7 +2,7 @@ import { request } from './api';
 import { guardarSesion, getSession, getSesion, logout } from './session';
 
 export async function login(username, password) {
-  const data = await request('/api/v1/auth/login', {
+  const data = await request('/api/auth/login', {
     method: 'POST',
     body: { username, password },
   });
@@ -11,7 +11,7 @@ export async function login(username, password) {
 }
 
 export const registrar = ({ rut, nombre, email, pass }) =>
-  request('/api/v1/auth/registro', {
+  request('/api/auth/registro', {
     method: 'POST',
     body: { rut, nombre, email, pass },
   });

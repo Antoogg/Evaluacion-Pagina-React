@@ -1,7 +1,7 @@
 import { request } from './api';
 
 export const registrarMovimiento = ({ nombre, rut, idEdificio, tipo }) =>
-  request('/api/v1/movimiento', {
+  request('/api/movimientos', {
     method: 'POST',
     body: {
       nomPersona: nombre,
