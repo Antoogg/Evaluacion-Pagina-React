@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import "../styles/inicio.css";
+import video from '../assets/Demo.mp4';
 
 export default function InicioView() {
   const [hora, setHora] = useState(new Date());
@@ -36,7 +37,7 @@ export default function InicioView() {
         <h3 className="h5 fw-bold text-center mb-3">Conoce el sistema</h3>
         <div className="ratio ratio-16x9 mx-auto" style={{ maxWidth: '720px' }}>
           <video controls preload="none">
-            <source src="/videos/demo.mp4" type="video/mp4" />
+            <source src={video} type="video/mp4" />
             Tu navegador no soporta video HTML5.
           </video>
         </div>
