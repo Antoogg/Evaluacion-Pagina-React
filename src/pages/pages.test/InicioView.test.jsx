@@ -64,7 +64,7 @@ describe('InicioView', () => {
   it('ofrece tres accesos con sus destinos', () => {
     renderizar();
     expect(screen.getByRole('link', { name: 'Ir a Control' })).toHaveAttribute('href', '/control');
-    expect(screen.getByRole('link', { name: 'Crear Cuentas' })).toHaveAttribute('href', '/registro');
+    expect(screen.getByRole('link', { name: 'Registrar Cuenta' })).toHaveAttribute('href', '/registro');
     expect(screen.getByRole('link', { name: 'Iniciar Sesión' })).toHaveAttribute('href', '/login');
     expect(screen.getAllByRole('article')).toHaveLength(3);
   });

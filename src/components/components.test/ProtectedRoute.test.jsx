@@ -2,7 +2,11 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import ProtectedRoute from '../ProtectedRoute';
-import { login, logout } from '../../data/mockData';
+import { guardarSesion, logout } from '../../services/session';
+
+function iniciarSesion(rol) {
+  guardarSesion({ token: 'token-test', usuario: { nombre: 'Usuario Test', rol } });
+}
 
 function renderizar(ruta) {
   return render(
@@ -35,19 +39,19 @@ describe('ProtectedRoute - con roles', () => {
   });
 
   it('un Administrador accede', () => {
-    login('admin@duoc.cl', '1234');
+    iniciarSesion('Administrador');
     renderizar('/privada');
     expect(screen.getByText('Contenido privado')).toBeInTheDocument();
   });
 
   it('un Guardia accede', () => {
-    login('guardia@duoc.cl', '1234');
+    iniciarSesion('Guardia');
     renderizar('/privada');
     expect(screen.getByText('Contenido privado')).toBeInTheDocument();
   });
 
   it('un Empleado es enviado al inicio', () => {
-    login('empleado@duoc.cl', '1234');
+    iniciarSesion('Empleado');
     renderizar('/privada');
     expect(screen.getByText('Pantalla inicio')).toBeInTheDocument();
     expect(screen.queryByText('Contenido privado')).not.toBeInTheDocument();
@@ -61,7 +65,7 @@ describe('ProtectedRoute - sin roles', () => {
   });
 
   it('cualquier usuario con sesión accede', () => {
-    login('empleado@duoc.cl', '1234');
+    iniciarSesion('Empleado');
     renderizar('/cualquiera');
     expect(screen.getByText('Contenido para cualquier usuario')).toBeInTheDocument();
   });

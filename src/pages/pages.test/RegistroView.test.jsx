@@ -3,7 +3,9 @@ import { render, screen, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import RegistroView from '../RegistroView';
-import { login, logout } from '../../data/mockData';
+import { registrar } from '../../services/authService';
+
+vi.mock('../../services/authService', () => ({ registrar: vi.fn() }));
 
 function renderizar() {
   const user = userEvent.setup({ delay: null });
@@ -28,7 +30,7 @@ async function completar(user, { rut = '17252043K', nombre = 'Ana Torres', email
 const registrarse = (user) => user.click(screen.getByRole('button', { name: 'Registrarse' }));
 
 beforeEach(() => {
-  logout();
+  vi.resetAllMocks();
   vi.useFakeTimers();
 });
 
@@ -44,12 +46,12 @@ describe('RegistroView - render', () => {
       expect(screen.getByLabelText(campo)).toBeInTheDocument();
     }
     expect(screen.getByLabelText('Contraseña')).toHaveAttribute('type', 'password');
-    expect(screen.getByRole('link', { name: 'Inicia Sesión' })).toHaveAttribute('href', '/login');
+    expect(screen.getByRole('link', { name: '¿Ya tienes cuenta?' })).toHaveAttribute('href', '/login');
   });
 });
 
 describe('RegistroView - validación', () => {
-  it('muestra un error por cada campo vacío', async () => {
+  it('muestra un error por cada campo vacío sin llamar al servicio', async () => {
     const { user } = renderizar();
     await registrarse(user);
 
@@ -57,7 +59,17 @@ describe('RegistroView - validación', () => {
     expect(screen.getByText('El nombre es obligatorio')).toBeInTheDocument();
     expect(screen.getByText(/Correo inválido/)).toBeInTheDocument();
     expect(screen.getByText('La clave debe tener entre 4 y 10 caracteres')).toBeInTheDocument();
-    expect(screen.queryByText(/Cuenta creada/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(registrar).not.toHaveBeenCalled();
+  });
+
+  it('rechaza un nombre de menos de 2 caracteres', async () => {
+    const { user } = renderizar();
+    await completar(user, { nombre: 'A' });
+    await registrarse(user);
+
+    expect(screen.getByText('El nombre debe tener al menos 2 caracteres')).toBeInTheDocument();
+    expect(registrar).not.toHaveBeenCalled();
   });
 
   it('rechaza un correo con dominio no permitido', async () => {
@@ -67,6 +79,7 @@ describe('RegistroView - validación', () => {
 
     expect(screen.getByText(/Correo inválido/)).toBeInTheDocument();
     expect(screen.queryByText('RUT inválido')).not.toBeInTheDocument();
+    expect(registrar).not.toHaveBeenCalled();
   });
 
   it('rechaza una clave demasiado corta', async () => {
@@ -96,29 +109,44 @@ describe('RegistroView - validación', () => {
     await user.type(screen.getByLabelText('Nombre Completo'), 'A');
 
     expect(screen.queryByText('El nombre es obligatorio')).not.toBeInTheDocument();
-    expect(screen.getByText('RUT inválido')).toBeInTheDocument(); // los demás siguen
+    expect(screen.getByText('RUT inválido')).toBeInTheDocument();
   });
 });
 
-describe('RegistroView - registro correcto', () => {
-  it('crea la cuenta, avisa y redirige al login tras 1,5 s', async () => {
+describe('RegistroView - registro correcto y errores del servidor', () => {
+  it('envía datos normalizados, avisa y redirige al login tras 1,5 s', async () => {
+    registrar.mockResolvedValue({});
     const { user } = renderizar();
-    await completar(user, { email: 'registro.exito@duoc.cl' });
+    await completar(user, {
+      rut: ' 17.252.043-k ',
+      nombre: ' Ana Torres ',
+      email: ' registro.exito@duoc.cl ',
+      pass: 'clave1',
+    });
     await registrarse(user);
 
-    expect(screen.getByRole('alert')).toHaveTextContent('Cuenta creada con éxito. Redirigiendo...');
+    expect(registrar).toHaveBeenCalledWith({
+      rut: '17252043K',
+      nombre: 'Ana Torres',
+      email: 'registro.exito@duoc.cl',
+      pass: 'clave1',
+    });
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Registro exitoso. Redirigiendo al inicio de sesión...'
+    );
     expect(screen.queryByText('Pantalla login')).not.toBeInTheDocument();
 
     act(() => { vi.advanceTimersByTime(1500); });
     expect(screen.getByText('Pantalla login')).toBeInTheDocument();
   });
 
-  it('la cuenta nueva puede iniciar sesión y es Empleado', async () => {
+  it('muestra el error del servidor y vuelve a habilitar el botón', async () => {
+    registrar.mockRejectedValue(new Error('El correo ya está registrado'));
     const { user } = renderizar();
-    await completar(user, { rut: '181818181', nombre: 'Luis Vera', email: 'luis.vera@gmail.com', pass: 'clave1' });
+    await completar(user);
     await registrarse(user);
 
-    expect(login('luis.vera@gmail.com', 'clave1')).toMatchObject({ nombre: 'Luis Vera', rol: 'Empleado' });
+    expect(await screen.findByRole('alert')).toHaveTextContent('El correo ya está registrado');
+    expect(screen.getByRole('button', { name: 'Registrarse' })).toBeEnabled();
   });
-
 });

@@ -63,4 +63,16 @@ describe('PanelEdificios', () => {
         expect(screen.getByText('Juan Pérez')).toBeInTheDocument();
         expect(screen.getByText('Sin registros de personas')).toBeInTheDocument();
     });
+
+    it('propaga onEliminar con el id del edificio y el RUT', async () => {
+        const user = userEvent.setup();
+        const onEliminar = vi.fn();
+        renderizar({ onEliminar });
+
+        const botones = screen.getAllByRole('button', { name: 'Eliminar' });
+        await user.click(botones[0]);
+
+        expect(onEliminar).toHaveBeenCalledTimes(1);
+        expect(onEliminar).toHaveBeenCalledWith('ED001', '223162485');
+    });
 });

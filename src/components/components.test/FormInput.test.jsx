@@ -42,13 +42,25 @@ describe('FormInput', () => {
 
   it('sin error no marca el campo ni muestra mensaje', () => {
     const { container } = render(<FormInput label="Correo" name="email" value="" onChange={() => { }} />);
-    expect(screen.getByLabelText('Correo')).not.toHaveClass('is-invalid');
+    const campo = screen.getByLabelText('Correo');
+    expect(campo).not.toHaveClass('is-invalid');
+    expect(campo).toHaveAttribute('aria-invalid', 'false');
     expect(container.querySelector('.invalid-feedback')).toBeNull();
   });
 
   it('con error marca el campo y muestra el mensaje', () => {
     renderizar({ error: 'Correo inválido' });
-    expect(screen.getByLabelText('Correo')).toHaveClass('is-invalid');
+    const campo = screen.getByLabelText('Correo');
+    expect(campo).toHaveClass('is-invalid');
+    expect(campo).toHaveAttribute('aria-invalid', 'true');
     expect(screen.getByText('Correo inválido')).toHaveClass('invalid-feedback');
+  });
+
+  it('asocia el texto de ayuda (hint) mediante aria-describedby y aplica required', () => {
+    renderizar({ hint: 'Usa tu correo institucional.', required: true });
+    const campo = screen.getByLabelText('Correo');
+    expect(campo).toBeRequired();
+    expect(campo).toHaveAttribute('aria-describedby', 'email-hint');
+    expect(screen.getByText('Usa tu correo institucional.')).toHaveAttribute('id', 'email-hint');
   });
 });

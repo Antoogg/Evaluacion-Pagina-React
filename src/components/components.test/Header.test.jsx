@@ -25,8 +25,8 @@ describe('Header - contenido', () => {
     renderizar();
     expect(screen.getByRole('link', { name: 'Inicio' })).toHaveAttribute('href', '/');
     expect(screen.getByRole('link', { name: 'Control Entradas-Salidas' })).toHaveAttribute('href', '/control');
-    expect(screen.getByRole('link', { name: 'Iniciar Sesión' })).toHaveAttribute('href', '/login');
-    expect(screen.getByRole('link', { name: 'Crear Cuenta' })).toHaveAttribute('href', '/registro');
+    expect(screen.getByRole('link', { name: 'Ingresar' })).toHaveAttribute('href', '/login');
+    expect(screen.getByRole('link', { name: 'Registrarse' })).toHaveAttribute('href', '/registro');
   });
 
   it('acepta enlaces personalizados', () => {
@@ -61,8 +61,8 @@ describe('Header - enlace activo', () => {
   it('cambia el enlace activo al navegar', async () => {
     const user = userEvent.setup();
     renderizar('/');
-    await user.click(screen.getByRole('link', { name: 'Iniciar Sesión' }));
-    expect(screen.getByRole('link', { name: 'Iniciar Sesión' })).toHaveClass('active');
+    await user.click(screen.getByRole('link', { name: 'Ingresar' }));
+    expect(screen.getByRole('link', { name: 'Ingresar' })).toHaveClass('active');
     expect(screen.getByRole('link', { name: 'Inicio' })).not.toHaveClass('active');
   });
 });

@@ -1,5 +1,6 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import TablaPersonas from '../TablaPersonas';
 
 const DATOS = [
@@ -45,6 +46,24 @@ describe('TablaPersonas', () => {
     it('Muestra un mensaje cuando la lista está vacía', () => {
         render(<TablaPersonas personas={[]} />);
         expect(screen.getByText('Sin registros de personas')).toBeInTheDocument();
+    });
 
+    it('oculta la columna Acciones cuando no se entrega onEliminar', () => {
+        render(<TablaPersonas personas={DATOS} />);
+        expect(screen.queryByRole('columnheader', { name: 'Acciones' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Eliminar' })).not.toBeInTheDocument();
+    });
+
+    it('muestra el botón Eliminar y llama a onEliminar con el RUT de la persona', async () => {
+        const user = userEvent.setup();
+        const onEliminar = vi.fn();
+        render(<TablaPersonas personas={DATOS} onEliminar={onEliminar} />);
+
+        expect(screen.getByRole('columnheader', { name: 'Acciones' })).toBeInTheDocument();
+        const filaMaria = screen.getByText('María Gómez').closest('tr');
+        await user.click(within(filaMaria).getByRole('button', { name: 'Eliminar' }));
+
+        expect(onEliminar).toHaveBeenCalledTimes(1);
+        expect(onEliminar).toHaveBeenCalledWith('719676767');
     });
 });

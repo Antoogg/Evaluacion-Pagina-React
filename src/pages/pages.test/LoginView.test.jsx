@@ -1,9 +1,11 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import LoginView from '../LoginView';
-import { logout, getSesion } from '../../data/mockData';
+import { login } from '../../services/authService';
+
+vi.mock('../../services/authService', () => ({ login: vi.fn() }));
 
 function renderizar() {
   const user = userEvent.setup({ delay: null });
@@ -13,125 +15,71 @@ function renderizar() {
         <Route path="/login" element={<LoginView />} />
         <Route path="/" element={<p>Pantalla inicio</p>} />
         <Route path="/control" element={<p>Pantalla control</p>} />
-        <Route path="/registro" element={<p>Pantalla registro</p>} />
-        <Route path="/recuperar" element={<p>Pantalla recuperar</p>} />
       </Routes>
     </MemoryRouter>
   );
-  return { user };
+  return user;
 }
 
-async function iniciarSesion(user, usuario, clave) {
-  if (usuario) await user.type(screen.getByLabelText('Usuario o RUT'), usuario);
+async function ingresar(user, usuario, clave) {
+  if (usuario) await user.type(screen.getByLabelText('RUT o Correo'), usuario);
   if (clave) await user.type(screen.getByLabelText('Contraseña'), clave);
-  await user.click(screen.getByRole('button', { name: 'Iniciar Sesión' }));
+  await user.click(screen.getByRole('button', { name: 'Ingresar' }));
 }
-
-const esperarRedireccion = () => act(() => { vi.advanceTimersByTime(1500); });
 
 beforeEach(() => {
-  logout();
+  vi.resetAllMocks();
   vi.useFakeTimers();
 });
+afterEach(() => vi.useRealTimers());
 
-afterEach(() => {
-  vi.useRealTimers();
-});
+describe('LoginView', () => {
+  it('valida campos vacíos sin llamar al servicio', async () => {
+    await ingresar(renderizar());
+    expect(screen.getByText('Ingresa tu RUT o correo.')).toBeInTheDocument();
+    expect(screen.getByText('Ingresa tu contraseña.')).toBeInTheDocument();
+    expect(login).not.toHaveBeenCalled();
+  });
 
-describe('LoginView - render', () => {
-  it('muestra el formulario y los enlaces auxiliares', () => {
+  it('rechaza un correo de dominio no permitido y un RUT inválido', async () => {
+    const user = renderizar();
+    await ingresar(user, 'ana@hotmail.com', '1234');
+    expect(screen.getByText(/Correo inválido/)).toBeInTheDocument();
+    expect(login).not.toHaveBeenCalled();
+
+    await user.clear(screen.getByLabelText('RUT o Correo'));
+    await user.type(screen.getByLabelText('RUT o Correo'), '123');
+    await user.click(screen.getByRole('button', { name: 'Ingresar' }));
+    expect(screen.getByText(/RUT inválido/)).toBeInTheDocument();
+    expect(login).not.toHaveBeenCalled();
+  });
+
+  it('muestra el enlace para recuperar contraseña', () => {
     renderizar();
-    expect(screen.getByRole('heading', { name: 'Inicio de Sesión' })).toBeInTheDocument();
-    expect(screen.getByLabelText('Usuario o RUT')).toBeInTheDocument();
-    expect(screen.getByLabelText('Contraseña')).toHaveAttribute('type', 'password');
     expect(screen.getByRole('link', { name: '¿Olvidaste tu contraseña?' })).toHaveAttribute('href', '/recuperar');
-    expect(screen.getByRole('link', { name: 'Regístrate' })).toHaveAttribute('href', '/registro');
   });
 
-  it('no muestra mensajes al inicio', () => {
-    renderizar();
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-  });
-});
-
-describe('LoginView - errores', () => {
-  it('pide completar los campos si están vacíos', async () => {
-    const { user } = renderizar();
-    await iniciarSesion(user);
-    expect(screen.getByRole('alert')).toHaveTextContent('Por favor, completa todos los campos.');
-    expect(getSesion()).toBeNull();
+  it('normaliza el RUT antes de enviarlo', async () => {
+    login.mockResolvedValue({ nombre: 'Ana', rol: 'Empleado' });
+    await ingresar(renderizar(), '17.252.043-k', '1234');
+    expect(login).toHaveBeenCalledWith('17252043K', '1234');
   });
 
-  it('pide completar la contraseña si solo hay usuario', async () => {
-    const { user } = renderizar();
-    await iniciarSesion(user, 'admin@duoc.cl');
-    expect(screen.getByRole('alert')).toHaveTextContent('Por favor, completa todos los campos.');
+  it('muestra el error del servidor', async () => {
+    login.mockRejectedValue(new Error('Correo o contraseña incorrectas'));
+    await ingresar(renderizar(), 'admin@duoc.cl', 'mala');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Correo o contraseña incorrectas');
   });
 
-  it('trata los espacios como campo vacío', async () => {
-    const { user } = renderizar();
-    await iniciarSesion(user, '   ', '   ');
-    expect(screen.getByRole('alert')).toHaveTextContent('Por favor, completa todos los campos.');
-  });
-
-  it('avisa si las credenciales son incorrectas', async () => {
-    const { user } = renderizar();
-    await iniciarSesion(user, 'admin@duoc.cl', 'mala');
-    expect(screen.getByRole('alert')).toHaveTextContent('RUT/Usuario o contraseña incorrectos.');
-    expect(screen.getByRole('alert')).toHaveClass('alert-danger');
-    expect(getSesion()).toBeNull();
-    expect(screen.queryByText('Pantalla control')).not.toBeInTheDocument();
-  });
-});
-
-describe('LoginView - ingreso correcto', () => {
-  it('saluda por el nombre y deja la sesión abierta', async () => {
-    const { user } = renderizar();
-    await iniciarSesion(user, 'admin@duoc.cl', '1234');
-    expect(screen.getByRole('alert')).toHaveTextContent('¡Bienvenido/a, Admin Sistema! Redirigiendo...');
-    expect(screen.getByRole('alert')).toHaveClass('alert-success');
-    expect(getSesion()).toMatchObject({ rol: 'Administrador' });
-  });
-
-  it('el Administrador va al panel de control tras 1,5 s', async () => {
-    const { user } = renderizar();
-    await iniciarSesion(user, 'admin@duoc.cl', '1234');
-
-    act(() => { vi.advanceTimersByTime(1499); });
-    expect(screen.queryByText('Pantalla control')).not.toBeInTheDocument();
-
-    act(() => { vi.advanceTimersByTime(1); });
-    expect(screen.getByText('Pantalla control')).toBeInTheDocument();
-  });
-
-  it('el Guardia también va al panel de control', async () => {
-    const { user } = renderizar();
-    await iniciarSesion(user, 'guardia@duoc.cl', '1234');
-    esperarRedireccion();
-    expect(screen.getByText('Pantalla control')).toBeInTheDocument();
-  });
-
-  it('el Empleado va al inicio', async () => {
-    const { user } = renderizar();
-    await iniciarSesion(user, 'empleado@duoc.cl', '1234');
-    esperarRedireccion();
-    expect(screen.getByText('Pantalla inicio')).toBeInTheDocument();
-  });
-
-  it('permite ingresar con el RUT', async () => {
-    const { user } = renderizar();
-    await iniciarSesion(user, '719676767', '1234');
-    expect(screen.getByRole('alert')).toHaveTextContent('Guardia Seguridad');
-  });
-
-  it('un error anterior desaparece al reintentar con datos correctos', async () => {
-    const { user } = renderizar();
-    await iniciarSesion(user, 'admin@duoc.cl', 'mala');
-    expect(screen.getByRole('alert')).toHaveClass('alert-danger');
-
-    await user.clear(screen.getByLabelText('Contraseña'));
-    await user.type(screen.getByLabelText('Contraseña'), '1234');
-    await user.click(screen.getByRole('button', { name: 'Iniciar Sesión' }));
-    expect(screen.getByRole('alert')).toHaveClass('alert-success');
+  it.each([
+    ['Administrador', 'Pantalla control'],
+    ['Guardia', 'Pantalla control'],
+    ['Empleado', 'Pantalla inicio'],
+  ])('redirige a %s', async (rol, destino) => {
+    login.mockResolvedValue({ nombre: 'Ana', rol });
+    await ingresar(renderizar(), 'ana@duoc.cl', '1234');
+    await screen.findByRole('alert');
+    act(() => { vi.advanceTimersByTime(1500); });
+    expect(screen.getByText(destino)).toBeInTheDocument();
   });
 });

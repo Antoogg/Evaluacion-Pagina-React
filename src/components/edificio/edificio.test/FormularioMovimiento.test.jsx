@@ -60,20 +60,31 @@ describe('FormularioMovimiento - validacion', () => {
         expect(screen.getByLabelText('Edificio')).toHaveClass('is-invalid');
     });
 
-    it('rechaza un RUT que no tiene 9 caracteres', async () => {
+    it('rechaza un RUT inválido', async () => {
         const { onRegistrar, user } = renderizar();
         await completar(user, { rut: '1725' });
         await enviar(user);
 
-        expect(screen.getByText('El RUT debe tener 9 caracteres')).toBeInTheDocument();
+        expect(
+            screen.getByText('RUT inválido (8 o 9 caracteres sin puntos ni guion, ej: 123456789).')
+        ).toBeInTheDocument();
         expect(onRegistrar).not.toHaveBeenCalled();
+    });
+
+    it('limpia el error de un campo al modificarlo', async () => {
+        const { user } = renderizar();
+        await enviar(user);
+        expect(screen.getByText('Tienes que agregar un nombre.')).toBeInTheDocument();
+
+        await user.type(screen.getByLabelText('Nombre Completo'), 'Ana');
+        expect(screen.queryByText('Tienes que agregar un nombre.')).not.toBeInTheDocument();
     });
 });
 
 describe('FormularioMovimiento - envio', () => {
-    it('registra una entrada', async () => {
+    it('registra una entrada y normaliza el RUT', async () => {
         const { onRegistrar, user } = renderizar();
-        await completar(user, { nombre: 'Ana Torres  ', rut: '17252043K' });
+        await completar(user, { nombre: 'Ana Torres  ', rut: '17.252.043-k' });
         await enviar(user);
 
         expect(onRegistrar).toHaveBeenCalledTimes(1);
