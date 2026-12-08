@@ -1,8 +1,13 @@
 # Documento de Cobertura de Testing — Acceso Seguro (Frontend)
 
-**Proyecto:** Proyecto de Control de Asistencia - Acceso Seguro (Frontend)  
-**Integrantes:** Jose Corredor, Antonella Gonzalez, Alexander Valdes  
-**Fecha de generación:** 2026-12-08  
+
+## Integrantes
+
+- [Jose Corredor](https://github.com/MementoMoriReload)
+- [Antonella Gonzalez](https://github.com/Antoogg)
+- [Alexander Valdes](https://github.com/alexanderRaulvaldes)
+---
+
 **Herramientas de prueba:** Vitest `5.0.5`, React Testing Library `16.3.3`, `@testing-library/user-event` `14.6.8`, `@testing-library/jest-dom` `7.0.1`, `jsdom` `30.1.3`, `@vitest/coverage-v8` `5.0.5`  
 **Comando ejecutado:** `npx vitest run --coverage`
 
@@ -28,6 +33,8 @@
 | --- | ---: | ---: | ---: | ---: | --- |
 | **Total global** | **97.90** | **93.40** | **97.50** | **99.60** | — |
 | `src/App.jsx` | 100.00 | 100.00 | 100.00 | 100.00 | — |
+| ` src/assets/Demo.mp4 ` | 0 | 0 | 0 | 0 | — |
+| `src/assets/Logo2-removebg-preview.png` | 0 | 0 | 0 | 0 | — |
 | `src/components/Footer.jsx` | 100.00 | 100.00 | 100.00 | 100.00 | — |
 | `src/components/FormInput.jsx` | 100.00 | 100.00 | 100.00 | 100.00 | — |
 | `src/components/Header.jsx` | 100.00 | 100.00 | 100.00 | 100.00 | — |
@@ -37,18 +44,22 @@
 | `src/components/edificio/TablaPersonas.jsx` | 100.00 | 100.00 | 100.00 | 100.00 | — |
 | `src/pages/InicioView.jsx` | 100.00 | 100.00 | 100.00 | 100.00 | — |
 | `src/pages/RecuperacionView.jsx` | 100.00 | 100.00 | 100.00 | 100.00 | — |
-| `src/pages/ControlView.jsx` | 94.11 | 62.50 | 80.00 | 96.77 | L106 (`onToggle` del acordeón y fallbacks defensivos) |
-| `src/pages/LoginView.jsx` | 94.87 | 92.30 | 100.00 | 100.00 | L18–23 (limpiar alerta al escribir / guarda doble envío) |
-| `src/pages/RegistroView.jsx` | 94.87 | 90.90 | 100.00 | 100.00 | L18–23 (limpiar alerta al escribir / guarda doble envío) |
-| `src/services/api.js` | 100.00 | 95.65 | 100.00 | 100.00 | L3 (fallback `VITE_API_URL ?? 'http://localhost:8080'`) |
+| `src/pages/ControlView.jsx` | 94.11 | 62.50 | 80.00 | 96.77 | 106  |
+| `src/pages/LoginView.jsx` | 94.87 | 92.30 | 100.00 | 100.00 | 18–23|
+| `src/pages/RegistroView.jsx` | 94.87 | 90.90 | 100.00 | 100.00 | 18–23 |
+| `src/services/api.js` | 100.00 | 95.65 | 100.00 | 100.00 | 3  |
 | `src/services/authService.js` | 100.00 | 100.00 | 100.00 | 100.00 | — |
 | `src/services/edificioService.js` | 100.00 | 100.00 | 100.00 | 100.00 | — |
 | `src/services/movimientoService.js` | 100.00 | 100.00 | 100.00 | 100.00 | — |
 | `src/services/personaService.js` | 100.00 | 100.00 | 100.00 | 100.00 | — |
 | `src/services/session.js` | 100.00 | 100.00 | 100.00 | 100.00 | — |
-| `src/utils/validators.js` | 100.00 | 92.85 | 100.00 | 100.00 | L29, L37 (ramas defensivas no-string en `validarMovimiento`) |
+| `src/styles/control.css` | 0 | 0 | 0 | 0 | — |
+| `src/styles/inicio.css` | 0 | 0 | 0 | 0 | — |
+| `src/styles/login.css` | 0 | 0 | 0 | 0 | — |
+| `src/styles/recuperacion.css` | 0 | 0 | 0 | 0 | — |
+| `src/styles/registro.css` | 0 | 0 | 0 | 0 | — |
+| `src/utils/validators.js` | 100.00 | 92.85 | 100.00 | 100.00 | 29, 37|
 
-> **Nota:** Los archivos estáticos (`src/styles/*.css` y `src/assets/*`) figuran en el reporte bruto de V8 con `0%` porque no contienen código JavaScript ejecutable.
 
 ---
 
@@ -88,22 +99,3 @@
 | `src/services/services.test/services.test.js` | 10 | `authService` (`login`, `registrar`), `edificioService` (`listarEdificios`), `movimientoService` (`registrarMovimiento` con traducción `ADENTRO`/`AFUERA` y bandera `visitante`) y `personaService` (`obtenerDatos`, `obtenerPersonasEdificio`, `eliminarPersona`). |
 
 ---
-
-## 4. Hallazgos Corregidos Durante la Revisión
-
-Durante la auditoría previa a este reporte se detectaron y resolvieron los siguientes problemas:
-
-1. **Referencias obsoletas a `src/data/mockData` (3 suites bloqueadas):** `App.test.jsx`, `ProtectedRoute.test.jsx` y `RegistroView.test.jsx` fallaban al cargar tras la migración a `src/services/`. Se migraron al uso de `session.js` y mocks de servicios.
-2. **Desalineación de textos y reglas de validación (4 suites con fallos):**
-   - `Header.test.jsx` esperaba `Iniciar Sesión` / `Crear Cuenta` en lugar de `Ingresar` / `Registrarse`.
-   - `InicioView.test.jsx` esperaba `Crear Cuentas` en lugar de `Registrar Cuenta`.
-   - `validators.test.js` y `FormularioMovimiento.test.jsx` validaban el antiguo requisito estricto de 9 caracteres para el RUT en lugar de la regla actual de 8 o 9 caracteres.
-3. **Brechas de cobertura cubiertas:** Se añadieron pruebas para `src/services/` (antes `0%`), eliminación en `TablaPersonas`/`PanelEdificios`, registro y manejo de errores en `ControlView`, accesibilidad en `FormInput` y casos borde de `validators.js`.
-
----
-
-## 5. Recomendaciones Futuras
-
-- **Configurar exclusiones en `vite.config.js`:** Agregar `coverage: { include: ['src/**/*.{js,jsx}'], exclude: ['src/main.jsx', 'src/setupTests.js', '**/*.test.*'] }` para que el reporte excluya archivos CSS y multimedia.
-- **Pruebas de ramas menores pendientes:** Cubrir el clic de colapsar/expandir edificios directamente en `ControlView.test.jsx` (línea 106) y la prevención de doble envío (`enviando === true`) en `LoginView.jsx` y `RegistroView.jsx`.
-- **Integración continua (CI):** Ejecutar `npx vitest run --coverage` automáticamente en cada Pull Request para evitar regresiones cuando cambien textos, rutas o contratos del API Gateway.
